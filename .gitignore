@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Download incompleti (se si scarica dentro la cartella del progetto)
+*.part
+*.mkv
+*.mp4
+*.ts
+
+# Impostazioni locali di Claude Code (permessi della singola macchina)
+.claude/settings.local.json
+
+# Editor e sistema
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
