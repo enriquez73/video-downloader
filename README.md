@@ -65,7 +65,7 @@ StreamingCommunity oppure `https://<dominio>/anime/7133-claymore` per AnimeUnity
 |---|---|---|
 | `-s`, `--seasons` | Stagioni, es. `1,3-4` o `2-` (ignorato per AnimeUnity) | tutte |
 | `-e`, `--episodes` | Episodi, es. `1-3` o `1,5-` | tutti |
-| `-o`, `--output DIR` | Cartella di output | `/mnt/nas326/Multimedia` |
+| `-o`, `--output DIR` | Cartella di output (vedi [Dove finiscono i file](#dove-finiscono-i-file)) | `/mnt/nas326/Multimedia` |
 | `-q`, `--quality` | `best` oppure un'altezza, es. `720p` | `best` |
 | `--subs LANGS` | Lingue dei sottotitoli (ISO 639-2, separate da virgola), `all` o `none` | `ita,eng` |
 | `--audio-langs LANGS` | Lingue delle tracce audio da includere, oppure `all` | `all` |
@@ -98,8 +98,12 @@ Le cartelle seguono la struttura che si aspettano Plex, Sonarr e Radarr:
 
 ```text
 <output>/<Titolo>/S01/<Titolo>-S01E01.mkv      serie e anime
-<output>/Movies/<Titolo>/<Titolo>.mkv          film
+<output>/Movies/<Titolo>/<Titolo>.mkv          film, con la cartella predefinita
+<output>/<Titolo>/<Titolo>.mkv                 film, con un'altra cartella (es. -o .../Horror)
 ```
+
+La sottocartella `Movies/` viene aggiunta solo con la cartella di output predefinita, che è la radice
+della libreria; una cartella scelta a mano (per esempio un genere) contiene già direttamente i film.
 
 I file già presenti vengono saltati (a meno di `--overwrite`). Durante il download i segmenti stanno in
 una cartella nascosta accanto al file (`.<nome>.<risoluzione>.dl`): se il download si interrompe, il

@@ -1,11 +1,14 @@
 """Interfaccia comune dei siti supportati."""
 
+import os
 import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..config import DEFAULT_OUTPUT
 
-# Cartella dei film: Movies/<titolo>/<titolo>.mkv, la struttura che Radarr si aspetta.
+# Cartella dei film nella libreria predefinita: Movies/<titolo>/<titolo>.mkv, la struttura che Radarr si
+# aspetta. Con un'altra cartella di output (es. .../Horror) il film va direttamente in <output>/<titolo>/.
 MOVIES_DIR = "Movies"
 
 
@@ -33,7 +36,8 @@ class Site:
         self.is_movie = False
 
     def movie_dir(self, output_dir):
-        return output_dir / MOVIES_DIR / self.show
+        root = output_dir / MOVIES_DIR if output_dir == Path(os.path.abspath(DEFAULT_OUTPUT)) else output_dir
+        return root / self.show
 
     def dest(self, output_dir):
         """Cartella di destinazione del titolo (per i film quella che contiene il file)."""

@@ -26,7 +26,8 @@ Opzioni:
   -s, --seasons SEASONS Serie: stagioni, es. 1,3-4 o 2- (default: tutte;
                         ignorato per AnimeUnity)
   -e, --episodes EPS    Serie: episodi, es. 1-3 o 1,5- (default: tutti)
-  -o, --output DIR      Cartella di output
+  -o, --output DIR      Cartella di output. I film vanno in DIR/<titolo>/<titolo>.mkv,
+                        tranne con la cartella predefinita, dove vanno in Movies/
                         default: {DEFAULT_OUTPUT}
   -q, --quality Q       best oppure altezza, es. 720p
                         default: best
@@ -45,8 +46,8 @@ Opzioni:
   --season-number N     Usa questo numero di stagione per cartelle e nomi file
                         (richiede una sola stagione)
   --movie               Solo AnimeUnity: tratta l'anime (un solo episodio) come film,
-                        senza SxxEyy (salvato in Movies/<titolo>/<titolo>.mkv, come
-                        per i film di StreamingCommunity). Automatico per gli anime
+                        senza SxxEyy (salvato come i film di StreamingCommunity,
+                        vedi --output). Automatico per gli anime
                         di tipo Movie con un solo episodio
   --overwrite           Riscarica e sovrascrive i file gia' esistenti (il vecchio
                         file resta finche' il nuovo non e' completo)
