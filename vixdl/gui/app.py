@@ -184,14 +184,15 @@ class App(tk.Tk):
 
         reencode = ttk.Checkbutton(
             form,
-            text="Ricodifica i video oltre 1080p (evita gli scatti su Plex)",
+            text="Ricodifica i video problematici (evita gli scatti su Plex)",
             variable=self.vars["reencode"],
         )
         reencode.grid(row=7, column=0, columnspan=4, sticky="w", pady=(6, 0))
         tooltip(
             reencode,
             "es. anime 4:3 a 1920x1440: il video viene ridotto a 1440x1080 in H.264;\n"
-            "audio e sottotitoli restano invariati. Richiede tempo di CPU.",
+            "oppure 1080p con troppi frame di riferimento per il livello dichiarato.\n"
+            "Audio e sottotitoli restano invariati. Richiede tempo di CPU.",
         )
 
         require_audio = ttk.Checkbutton(

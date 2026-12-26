@@ -8,7 +8,15 @@ from .config import MAX_HEIGHT, MAX_WIDTH
 from .hls.downloader import download_all
 from .hls.localize import localize_master
 from .hls.master import build_local_master
-from .media.ffmpeg import compat_size, media_duration, mux_hls, reencode_video, video_size
+from .media.ffmpeg import (
+    compat_size,
+    h264_info,
+    media_duration,
+    mux_hls,
+    reencode_video,
+    too_many_refs,
+    video_size,
+)
 from .net import http_get
 
 
@@ -33,11 +41,24 @@ def download(master_url, referer, out_path, quality, subs_filter, jobs, audio_fi
         if expected and actual is not None and actual < expected - max(5, expected * 0.01):
             shutil.rmtree(workdir, ignore_errors=True)
             raise RuntimeError(f"file incompleto: durata {actual:.0f}s su {expected:.0f}s attesi")
-        size = video_size(part)
-        target = compat_size(size) if reencode == "auto" else None
-        if target:
-            print(f"[enc] ricodifica video {size[0]}x{size[1]} -> {target[0]}x{target[1]} "
-                  f"(oltre {MAX_WIDTH}x{MAX_HEIGHT}, a scatti su molti client)", file=sys.stderr)
+        target = reason = None
+        if reencode == "auto":
+            size = video_size(part)
+            target = compat_size(size)
+            info = None
+            if not target:
+                try:
+                    info = h264_info(part)
+                except RuntimeError as exc:  # un controllo fallito non deve far perdere il download
+                    print(f"[warn] frame di riferimento non verificati: {exc}", file=sys.stderr)
+            if target:
+                reason = (f"{size[0]}x{size[1]} -> {target[0]}x{target[1]} "
+                          f"(oltre {MAX_WIDTH}x{MAX_HEIGHT}, a scatti su molti client)")
+            elif too_many_refs(info) and info["progressive"]:
+                reason = (f"({info['refs']} frame di riferimento, massimo {info['allowed']} per il livello "
+                          f"{info['level'] / 10}: a scatti su alcuni client)")
+        if reason:
+            print(f"[enc] ricodifica video {reason}", file=sys.stderr)
             fixed = out_path.with_name(out_path.name + ".enc.part")
             try:
                 reencode_video(part, fixed, target, actual or expected)

@@ -15,8 +15,8 @@ def show_usage():
      {' ' * len(prog)} [--languages] [--reencode auto|never]
 
 Scarica serie TV, film e anime da StreamingCommunity e AnimeUnity (player
-vixcloud) in MKV multilingua, senza ricodifica (salvo video oltre
-{MAX_WIDTH}x{MAX_HEIGHT}, vedi --reencode).
+vixcloud) in MKV multilingua, senza ricodifica (salvo video problematici per
+i client Plex/TV, vedi --reencode).
 
 Argomenti:
   URL                   Pagina del titolo (https://.../it/titles/5431-house-of-the-dragon)
@@ -61,8 +61,10 @@ Opzioni:
                         episodi con quella lingua, episodi totali separati da tab)
   --reencode MODE       auto: se il video supera {MAX_WIDTH}x{MAX_HEIGHT} (es. anime 4:3 a
                         1920x1440, che su Plex vanno a scatti) lo ricodifica in H.264
-                        entro quel limite, mantenendo le proporzioni; audio e sottotitoli
-                        restano invariati. never: mai
+                        entro quel limite, mantenendo le proporzioni. Lo ricodifica anche
+                        se usa piu' frame di riferimento di quanti ne ammetta il livello
+                        H.264 dichiarato (scatti su alcuni client, es. Fire TV); audio e
+                        sottotitoli restano invariati. never: mai
                         default: auto
   -h, --help            Mostra questo aiuto
 

@@ -6,7 +6,7 @@ from pathlib import Path
 UA = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0"
 SEGMENT_TIMEOUT = 20
 SEGMENT_RETRIES = 5
-# Oltre queste dimensioni il video viene ricodificato (--reencode auto): e' il massimo
+# Oltre queste dimensioni il video viene ridotto e ricodificato (--reencode auto): e' il massimo
 # del livello H.264 4.1 supportato da quasi tutti i client Plex/TV.
 MAX_WIDTH, MAX_HEIGHT = 1920, 1080
 REENCODE_PRESET = "medium"

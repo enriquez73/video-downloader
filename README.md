@@ -2,7 +2,7 @@
 
 Scarica serie TV, film e anime da **StreamingCommunity** e **AnimeUnity** (player vixcloud) in file **MKV
 multilingua**: tutte le tracce audio e i sottotitoli scelti in un unico file, senza ricodificare il video
-(salvo i video oltre 1080p, vedi [Ricodifica](#ricodifica-oltre-1080p)).
+(salvo i video problematici, vedi [Ricodifica](#ricodifica)).
 
 Due modi d'uso:
 
@@ -83,7 +83,7 @@ StreamingCommunity oppure `https://<dominio>/anime/7133-claymore` per AnimeUnity
 | `--season-number N` | Numero di stagione per cartelle e nomi file (richiede una sola stagione) | |
 | `--overwrite` | Riscarica i file esistenti (il vecchio resta finché il nuovo non è completo) | |
 | `--list` | Elenca stagioni ed episodi senza scaricare | |
-| `--reencode auto\|never` | Ricodifica i video oltre 1920x1080 (vedi sotto) | `auto` |
+| `--reencode auto\|never` | Ricodifica i video problematici per i client Plex/TV (vedi [Ricodifica](#ricodifica)) | `auto` |
 | `-h`, `--help` | Mostra l'aiuto completo | |
 
 Solo per AnimeUnity:
@@ -118,12 +118,24 @@ una cartella nascosta accanto al file (`.<nome>.<risoluzione>.dl`): se il downlo
 tentativo successivo riparte dai segmenti già scaricati. Il file viene scritto come `.part` e rinominato
 solo quando è completo e della durata attesa.
 
-### Ricodifica oltre 1080p
+### Ricodifica
 
 Alcuni anime 4:3 sono distribuiti a 1920x1440, oltre il livello H.264 4.1 che quasi tutti i client
 Plex/TV decodificano in hardware, e vanno a scatti. Con `--reencode auto` (default) questi video vengono
 ricodificati in H.264 entro 1920x1080 mantenendo le proporzioni; audio e sottotitoli restano invariati.
-Richiede tempo di CPU. `--reencode never` lascia sempre il video originale.
+
+Vengono ricodificati, senza cambiare dimensioni, anche i video che usano più frame di riferimento di quanti ne
+ammetta il livello H.264 dichiarato (per esempio 1080p livello 4.0 con 5 riferimenti invece di 4): su alcuni
+decoder hardware, come quello della Fire TV Stick, possono andare a scatti.
+
+La ricodifica richiede tempo di CPU. `--reencode never` lascia sempre il video originale.
+
+Per correggere i file già scaricati c'è `fix-refs.py`, che sostituisce ogni originale solo dopo aver verificato
+la nuova versione (`--dry-run` elenca soltanto, `--backup` conserva l'originale):
+
+```bash
+python3 fix-refs.py /mnt/nas326/Multimedia/Anime/DanMachi --dry-run
+```
 
 ## Interfaccia grafica
 
@@ -181,6 +193,7 @@ e copia il JSON nella cartella di provisioning delle dashboard di Grafana, oppur
 
 ```text
 vix-dl.py, vix-dl-gui.py   punti d'ingresso
+fix-refs.py                corregge i file già scaricati con troppi frame di riferimento
 vixdl/cli/                 opzioni, orchestrazione dei download e riepilogo
 vixdl/gui/                 finestra Tkinter e lancio della CLI
 vixdl/sites/               StreamingCommunity, AnimeUnity, player vixcloud
