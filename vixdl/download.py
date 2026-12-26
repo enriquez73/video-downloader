@@ -23,7 +23,7 @@ def download(master_url, referer, out_path, quality, subs_filter, jobs, audio_fi
     workdir = out_path.parent / f".{out_path.stem}.{resolution.group(1) if resolution else 'dl'}.dl"
     workdir.mkdir(parents=True, exist_ok=True)
     local, tasks, expected = localize_master(local, referer, workdir)
-    (workdir / "master.m3u8").write_text(local)
+    (workdir / "master.m3u8").write_text(local, encoding="utf-8", newline="\n")
     download_all(tasks, jobs)
 
     part = out_path.with_name(out_path.name + ".part")
@@ -44,7 +44,7 @@ def download(master_url, referer, out_path, quality, subs_filter, jobs, audio_fi
                 fixed.replace(part)
             finally:
                 fixed.unlink(missing_ok=True)
-        part.rename(out_path)
+        part.replace(out_path)  # rename() su Windows fallisce se il file esiste (--overwrite)
     except BaseException:
         part.unlink(missing_ok=True)
         raise

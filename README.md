@@ -22,6 +22,14 @@ cd video-downloader
 ./vix-dl.py --help
 ```
 
+Su Windows servono le stesse cose (Tkinter è incluso nell'installer di Python); gli script si avviano con
+`python`:
+
+```powershell
+python vix-dl.py --help
+python vix-dl-gui.py
+```
+
 ## Riga di comando
 
 ```text
@@ -65,7 +73,7 @@ StreamingCommunity oppure `https://<dominio>/anime/7133-claymore` per AnimeUnity
 |---|---|---|
 | `-s`, `--seasons` | Stagioni, es. `1,3-4` o `2-` (ignorato per AnimeUnity) | tutte |
 | `-e`, `--episodes` | Episodi, es. `1-3` o `1,5-` | tutti |
-| `-o`, `--output DIR` | Cartella di output (vedi [Dove finiscono i file](#dove-finiscono-i-file)) | `/mnt/nas326/Multimedia` |
+| `-o`, `--output DIR` | Cartella di output (vedi [Dove finiscono i file](#dove-finiscono-i-file)) | `/mnt/nas326/Multimedia` (Windows: `\\nas326\Multimedia`) |
 | `-q`, `--quality` | `best` oppure un'altezza, es. `720p` | `best` |
 | `--subs LANGS` | Lingue dei sottotitoli (ISO 639-2, separate da virgola), `all` o `none` | `ita,eng` |
 | `--audio-langs LANGS` | Lingue delle tracce audio da includere, oppure `all` | `all` |

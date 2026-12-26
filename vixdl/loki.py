@@ -77,7 +77,8 @@ class LokiShipper:
                 error = exc
         if not self.warned:
             self.warned = True
-            sys.__stderr__.write(f"[loki] invio dei log non riuscito ({error}); il download continua\n")
+            if sys.__stderr__:  # None con pythonw.exe
+                sys.__stderr__.write(f"[loki] invio dei log non riuscito ({error}); il download continua\n")
 
     def _run(self):
         while not self.stop.wait(FLUSH_INTERVAL):

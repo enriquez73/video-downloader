@@ -1,6 +1,7 @@
 """Orchestrazione della CLI: opzioni -> job -> download con tentativi -> riepilogo."""
 
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -42,7 +43,15 @@ def download_job(site, job, args, subs_filter, audio_filter):
     return False
 
 
+def setup_output():
+    """Se l'output e' rediretto Windows usa cp1252 e CRLF: forza UTF-8 e LF, attesi dalla GUI."""
+    for stream in (sys.stdout, sys.stderr):
+        if stream and not stream.isatty():
+            stream.reconfigure(encoding="utf-8", newline="\n")
+
+
 def main():
+    setup_output()
     ap = build_parser()
     args = ap.parse_args()
 
@@ -84,6 +93,10 @@ def main():
     dest = site.dest(output_dir)
     # solo i download veri vanno a Loki: --list/--languages/--related (usati spesso dalla GUI) no
     loki.setup(url=args.url)
+    missing = [tool for tool in ("ffmpeg", "ffprobe") if not shutil.which(tool)]
+    if missing:
+        print(f"Errore: non trovato nel PATH: {', '.join(missing)}", file=sys.stderr)
+        sys.exit(1)
     print(f"Cartella di destinazione: {dest}")
 
     done, skipped, failed = [], [], []

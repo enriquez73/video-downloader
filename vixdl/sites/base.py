@@ -24,6 +24,19 @@ class Job:
     out: Path
 
 
+def is_default_output(output_dir):
+    default = Path(os.path.abspath(DEFAULT_OUTPUT))
+    if output_dir == default:
+        return True
+    if os.name != "nt":
+        return False
+    # su Windows la stessa cartella puo' essere indicata anche con la lettera di unita' (Z:)
+    try:
+        return os.path.samefile(output_dir, default)
+    except OSError:
+        return False
+
+
 class Site:
     """Un sito: elenca i job (episodi/film) e sa ottenere l'URL embed di ciascuno."""
 
@@ -36,7 +49,7 @@ class Site:
         self.is_movie = False
 
     def movie_dir(self, output_dir):
-        root = output_dir / MOVIES_DIR if output_dir == Path(os.path.abspath(DEFAULT_OUTPUT)) else output_dir
+        root = output_dir / MOVIES_DIR if is_default_output(output_dir) else output_dir
         return root / self.show
 
     def dest(self, output_dir):

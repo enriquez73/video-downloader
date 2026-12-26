@@ -37,7 +37,7 @@ def localize_playlist(url, text, workdir, tasks):
             line = rel
             n += 1
         out.append(line)
-    (workdir / f"{name}.m3u8").write_text("\n".join(out) + "\n")
+    (workdir / f"{name}.m3u8").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
     return f"{name}.m3u8", duration
 
 

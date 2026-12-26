@@ -9,7 +9,11 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CLI_PREFIX = [sys.executable, "-u", "-m", "vixdl.cli"]
+WINDOWS = os.name == "nt"
+# Con pythonw.exe ffmpeg aprirebbe una console: si usa python.exe con la finestra nascosta.
+PYTHON = str(Path(sys.executable).with_name("python.exe")) if WINDOWS else sys.executable
+NO_WINDOW = subprocess.CREATE_NO_WINDOW if WINDOWS else 0
+CLI_PREFIX = [PYTHON, "-u", "-m", "vixdl.cli"]
 # il sottoprocesso trova il pacchetto qualunque sia la cartella corrente (che resta quella dell'utente
 # per i percorsi relativi di --output)
 CLI_ENV = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, [str(PROJECT_ROOT), os.environ.get("PYTHONPATH")]))}
@@ -22,9 +26,11 @@ def run_cli(args, timeout):
     return subprocess.run(
         CLI_PREFIX + args,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         stdin=subprocess.DEVNULL,
         timeout=timeout,
+        creationflags=NO_WINDOW,
         env=CLI_ENV,
     )
 
@@ -35,7 +41,8 @@ def start_cli(cmd):
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         stdin=subprocess.DEVNULL,
-        start_new_session=True,
+        start_new_session=not WINDOWS,
+        creationflags=NO_WINDOW,
         env=CLI_ENV,
     )
 
@@ -75,9 +82,11 @@ def count_episodes(cmds):
             res = subprocess.run(
                 cmd + ["--list"],
                 capture_output=True,
-                text=True,
+                encoding="utf-8",
+                errors="replace",
                 stdin=subprocess.DEVNULL,
                 timeout=120,
+                creationflags=NO_WINDOW,
                 env=CLI_ENV,
             )
         except (OSError, subprocess.SubprocessError):
@@ -114,6 +123,14 @@ def read_output(proc, lines):
 
 
 def kill(proc):
+    """Termina il processo e i suoi figli (ffmpeg)."""
+    if WINDOWS:
+        subprocess.run(
+            ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+            capture_output=True,
+            creationflags=NO_WINDOW,
+        )
+        return
     try:
         os.killpg(proc.pid, signal.SIGTERM)
     except ProcessLookupError:

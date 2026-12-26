@@ -1,6 +1,10 @@
 """Intervalli di episodi, numerazione e nomi di file."""
 
+import os
 import re
+
+# Nomi di periferica che Windows non accetta come file o cartella.
+WINDOWS_RESERVED = re.compile(r"(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?", re.I)
 
 
 def parse_range(text, available):
@@ -32,4 +36,7 @@ def episode_label(number):
 def safe_name(text):
     name = re.sub(r'[\\/*?"<>|]', "_", text.replace(": ", " - ")).replace(":", "_").strip()
     name = re.sub(r"\s+-\s+", "-", name)
-    return re.sub(r"\s+", "_", name)
+    name = re.sub(r"\s+", "_", name)
+    if os.name == "nt" and WINDOWS_RESERVED.fullmatch(name):
+        name = "_" + name
+    return name

@@ -36,7 +36,7 @@ def fetch_to(url, path, stats):
     data = fetch_bytes(url)
     tmp = path.with_name(path.name + ".part")
     tmp.write_bytes(data)
-    tmp.rename(path)
+    tmp.replace(path)
     stats.add(len(data))
 
 
